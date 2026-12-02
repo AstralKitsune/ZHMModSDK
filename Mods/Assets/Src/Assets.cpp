@@ -14,6 +14,8 @@
 
 #include <Util/ImGuiUtils.h>
 
+#include <optional>
+
 #undef min
 
 void Assets::Init() {
@@ -51,6 +53,7 @@ void Assets::OnDrawUI(bool p_HasFocus) {
 
         static char s_ActorName[2048] {};
         static int32_t s_WorldInventoryButton = 1;
+        static std::optional<ZRepositoryID> s_RepositoryPropId;
 
         ImGui::Text("Repository props");
 
@@ -68,13 +71,15 @@ void Assets::OnDrawUI(bool p_HasFocus) {
             [](auto& p_Pair) -> uint32_t { return p_Pair.first.GetHashCode(); },
             [](auto& p_Pair) -> const std::string& { return p_Pair.second; },
             [&](uint32_t, const std::string& p_Name, const auto& p_Pair) {
-                const ZRepositoryID& s_Id = p_Pair.first;
-
-                for (size_t i = 0; i < s_RepositoryPropSpawnCount; ++i) {
-                    SpawnRepositoryProp(s_Id, s_WorldInventoryButton == 1);
-                }
+                s_RepositoryPropId = p_Pair.first;
             }
         );
+
+        if (ImGui::Button("Spawn") && s_RepositoryPropId.has_value()) {
+            for (size_t i = 0; i < s_RepositoryPropSpawnCount; ++i) {
+                SpawnRepositoryProp(*s_RepositoryPropId, s_WorldInventoryButton == 1);
+            }
+        }
 
         if (ImGui::RadioButton("Add to world", s_WorldInventoryButton == 1)) {
             s_WorldInventoryButton = 1;
