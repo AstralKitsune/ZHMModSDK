@@ -66,8 +66,8 @@ PATTERN_RELATIVE_GLOBAL(
 );
 
 PATTERN_RELATIVE_GLOBAL(
-    "\x48\x89\x1D\x00\x00\x00\x00\xC7\x45\xE0",
-    "xxx????xxx",
+    "\x48\x89\x3D\x00\x00\x00\x00\x48\x8B\x89\x88\x03\x00\x00",
+    "xxx????xxxxxxx",
     3,
     ZApplicationEngineWin32**, ApplicationEngineWin32
 );
