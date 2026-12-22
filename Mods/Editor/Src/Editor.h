@@ -33,7 +33,6 @@
 #include "ImGuizmo.h"
 #include "EditorServer.h"
 #include "EntityTreeNode.h"
-#include "NavKit.h"
 #include "Components/AssetBrowser.h"
 #include "Components/SpawnSafety.h"
 #include "Properties/Curve.h"
@@ -47,6 +46,8 @@ struct QneTransform {
 
 class Editor : public IPluginInterface {
 public:
+    friend class AssetBrowser;
+
     Editor();
     ~Editor() override;
 
@@ -79,18 +80,7 @@ public:
     void UnlockEntityTree() { m_CachedEntityTreeMutex.unlock_shared(); }
     std::string GetEntityName(ZEntityRef p_Entity, bool p_WithID = true);
     ZEntityRef FindEntity(EntitySelector p_Selector);
-    static std::string GetCollisionHash(auto p_SelectedEntity);
-    void FindMeshes(
-        bool p_OnlyCollidableMeshes, const std::function<void(std::vector<NavKitMeshEntity>&, std::map<std::string,
-            NavKitMatiTextures>&, std
-            ::map<std::string, std::vector<std::string>>&, bool)>& p_SendEntitiesCallback, const std::function<void()>&
-        p_RebuiltCallback
-    );
-    std::vector<std::tuple<std::vector<std::string>, Quat, ZEntityRef>> FindEntitiesByType(
-        const std::string& p_EntityType, const std::string& p_Hash
-    );
     void RebuildEntityTree();
-    static Quat GetWorldQuat(ZEntityRef p_Entity);
     static QneTransform MatrixToQneTransform(const SMatrix& p_Matrix);
     static int32_t GetEnumValue(const IEnumType* p_Type, const void* p_Data);
     static void SetEnumValue(const IEnumType* p_Type, void* p_Data, int32_t p_Value);
@@ -154,7 +144,7 @@ private:
     };
 
     struct SpawnInfo {
-        TResourcePtr<ZTemplateEntityFactory> Factory;
+        TResourcePtr<IEntityFactory> Factory;
         std::string Name;
         uint64_t EntityId = 0;
         SMatrix Transform;
@@ -459,7 +449,7 @@ private:
     struct SpawnedEntity {
         ZEntityRef Entity;
 
-        std::optional<TResourcePtr<ZTemplateEntityFactory>> Factory;
+        std::optional<TResourcePtr<IEntityFactory>> Factory;
         bool IsAsset = false;
 
         SpawnedTree Tree;
@@ -479,7 +469,7 @@ private:
 
     struct PendingAssetSpawn {
         AssetSpawnRequest Request;
-        TResourcePtr<ZTemplateEntityFactory> Factory;
+        TResourcePtr<IEntityFactory> Factory;
         int LoadFrames = 0;
     };
 
@@ -542,21 +532,6 @@ private:
 
 
     static void ToggleEditorServerEnabled();
-    static void FindAlocAndPrimForZGeomEntityNode(
-        std::vector<NavKitMeshEntity>& p_Entities,
-        const std::shared_ptr<EntityTreeNode>& p_Node, const TArray<SInterfaceData>& p_Interfaces, const char*& p_EntityType, const
-        std::unordered_map<std::string, std::string>& p_RoomNameToFolderName,
-        std::map<std::string, NavKitMatiTextures>& p_MatiTextures,
-        std::map<std::string, std::vector<std::string>>& p_PrimMatis, bool p_OnlyCollidableMeshes
-    );
-    static void FindAlocAndPrimForZPrimitiveProxyEntityNode(
-        std::vector<NavKitMeshEntity>& p_Entities,
-        const std::shared_ptr<EntityTreeNode>& p_Node, const TArray<SInterfaceData>& p_Interfaces, const char*& p_EntityType, const
-        std::unordered_map<std::string, std::string>&
-        roomNameToFolderName,
-        std::map<std::string, NavKitMatiTextures>& p_MatiTextures,
-        std::map<std::string, std::vector<std::string>>& p_PrimMatis, bool p_OnlyCollidableMeshes
-    );
 
     static void DrawPropertyName(const std::string& p_Name, bool p_IsChild);
     static bool DrawVectorChildRow(const std::string& p_Id, const char* p_Label, const char* p_Suffix, float* p_Values);
@@ -600,9 +575,6 @@ private:
 
     template <typename T>
     static std::unique_ptr<T, PropertyDeleter> GetProperty(ZEntityRef p_Entity, const SPropertyData* p_Property);
-    static Quat GetQuatFromProperty(ZEntityRef p_Entity);
-    static Quat GetParentQuat(ZEntityRef p_Entity);
-    std::pair<std::string, std::string> FindRoomForEntity(ZEntityRef p_Entity, const std::unordered_map<std::string, std::string>& p_RoomNameToFolderName);
 
     bool SColorRGBProperty(const std::string& p_Id, void* p_Data);
     bool SColorRGBAProperty(const std::string& p_Id, void* p_Data);
