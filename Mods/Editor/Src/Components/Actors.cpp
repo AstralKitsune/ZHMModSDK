@@ -693,6 +693,10 @@ void Editor::DrawActorsWindow(const bool p_HasFocus) {
         ImGui::SameLine();
         if (ImGui::Button("Stop tracking")) {
             QueueTask([this] {
+                if (!m_TrackCamActive) {
+                    return;
+                }
+
                 m_TrackCamActive = false;
                 m_ActorTracked = nullptr;
 
