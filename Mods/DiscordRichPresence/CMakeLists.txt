@@ -8,7 +8,7 @@ set(DISCORD_SDK_DLL_PATH ${CMAKE_BINARY_DIR}/External/DiscordSdk/lib/x86_64/disc
 set(DISCORD_SDK_SRC_PATH ${CMAKE_BINARY_DIR}/External/DiscordSdk/cpp)
 
 FetchContent_Declare(DiscordSdk
-        URL "https://dl-game-sdk.discordapp.net/2.5.6/discord_game_sdk.zip"
+        URL "https://dl-game-sdk.discordapp.net/3.2.1/discord_game_sdk.zip"
         SOURCE_DIR ${CMAKE_BINARY_DIR}/External/DiscordSdk
 )
 
