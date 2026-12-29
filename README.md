@@ -3,6 +3,7 @@
 A modding SDK and mod loader for HITMAN 3.
 
 ![build status](https://github.com/OrfeasZ/ZHMModSDK/workflows/Build/badge.svg)
+![downloads](https://img.shields.io/github/downloads/OrfeasZ/ZHMModSDK/total)
 
 ## Description
 
